@@ -258,32 +258,6 @@ class EnvWrapper {
     return this.rawSpriteCache[cacheKey];
   }
 
-  getDelta(state_before_action, state_after_action, currentLocation = []) {
-    let differences = [];
-    const maxLength = Math.max(state_before_action.length, state_after_action.length);
-
-    for (let i = 0; i < maxLength; i++) {
-      const location = [...currentLocation, i];
-      const val1 = state_before_action[i];
-      const val2 = state_after_action[i];
-
-      const isArray1 = Array.isArray(val1);
-      const isArray2 = Array.isArray(val2);
-
-      if (isArray1 && isArray2) {
-        differences.push(...this.getDelta(val1, val2, location));
-      } else if (isArray1 !== isArray2 || val1 !== val2) {
-        differences.push({
-          'location': [...currentLocation],
-          state_before_action,
-          state_after_action
-        });
-      }
-    }
-
-    return differences;
-  };
-
   getDeltaSprite(state_before_action, state_after_action, currentLocation = [], differences = {}) {
     const maxLength = Math.max(state_before_action.length, state_after_action.length);
 

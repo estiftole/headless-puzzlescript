@@ -14,7 +14,7 @@ const sessionToClientWs = new Map();
 const sessionToWorker = new Map();
 
 for (let i = 0; i < WORKER_COUNT; i++) {
-  const worker = new Worker(`./workers/${envMode}.js`);
+  const worker = new Worker(`./workers/specialWorker.js`);
   workers.push(worker);
 }
 

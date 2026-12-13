@@ -436,6 +436,7 @@ class EnvWrapper {
       this.idToHex = {};
     }
     await this.eval('(async () => {await compile(["restart"], sourceCode); curlevel = 0;})();');
+    await this.genericInit();
   }
 
   async recompile() {

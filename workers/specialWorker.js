@@ -1,12 +1,13 @@
 const { parentPort } = require('worker_threads');
-const { ParallelEnvironment } = require('../envs/parallelEnv.js');
+const { EnvWrapper } = require('../envs/singleEnv.js');
 
 const GAME_TITLE = 'example_game';
 // const GAME_TITLE = 'boston_tea_party';
 
 class GameInstance {
-  constructor(gameTitle, perfectMode) {
-    this.env = new ParallelEnvironment(gameTitle, false, perfectMode, 'broken_game');
+  constructor(gameTitle) {
+    this.gamePath = `./sources/${gameTitle}.ps`;
+    this.env = new EnvWrapper(this.gamePath, this.notify, 'real', this.masterDom);
     // this.env = new ParallelEnvironment(gameTitle, false, perfectMode, 'empty_game');
     this.stepSequence = [];
   }
@@ -17,13 +18,13 @@ class GameInstance {
   }
 
   async getState() {
-    const state = await this.env.realEnv.getGameState()
+    const state = await this.env.getGameState()
     return {'current_state': state.grid_data.grid};
   }
 
   async getImage() {
-    const obsState = await this.env.realEnv.getStateImage();
-    const obsIdToHex = Object.fromEntries(Object.entries(this.env.realEnv.globalPalette).map(([k, v]) => [v, k]))
+    const obsState = await this.env.getStateImage();
+    const obsIdToHex = Object.fromEntries(Object.entries(this.env.globalPalette).map(([k, v]) => [v, k]))
 
     return {
       'observed': {
@@ -34,29 +35,29 @@ class GameInstance {
   }
 
   async step(action, logTransition=false) {
-    const { observedTransition } = await this.env.realEnv.step(action, logTransition);
+    const { observedTransition } = await this.env.step(action, logTransition);
     return { observedTransition }
   }
 
   async perfromStepSequence(stepSequence = []) {
     for (let i = 0; i < stepSequence.length; i++) {
       const action = stepSequence[i];
-      await this.env.realEnv.step(action, true);
+      await this.env.step(action, true);
     }
     return 'Done';
   }
 
   async draw() {
-    const { image, rows, cols } = await this.env.realEnv.getStateImage();
-    this.env.realEnv.drawTerminalSprite(image, rows, cols);
+    const { image, rows, cols } = await this.env.getStateImage();
+    this.env.drawTerminalSprite(image, rows, cols);
   }
 
   async reset() {
-    await this.env.realEnv.reset();
+    await this.env.reset();
   }
 
   close() {
-    this.env.realEnv.close();
+    this.env.close();
   }
 }
 
@@ -64,7 +65,7 @@ const workerSessions = new Map();
 
 parentPort.on('message', async (message) => {
   if (message.type === 'start_session') {
-    const game = new GameInstance(GAME_TITLE, message.perfect_mode);
+    const game = new GameInstance(GAME_TITLE);
     await game.start();
 
     workerSessions.set(message.sessionId, game);

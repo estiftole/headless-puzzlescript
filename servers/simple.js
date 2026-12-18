@@ -2,8 +2,6 @@ const { Worker } = require('worker_threads');
 const crypto = require('crypto');
 const WebSocket = require('ws');
 
-const envMode = 'parallelEnvWorker';
-
 const PORT = 8080;
 const WORKER_COUNT = 4;
 
@@ -14,7 +12,7 @@ const sessionToClientWs = new Map();
 const sessionToWorker = new Map();
 
 for (let i = 0; i < WORKER_COUNT; i++) {
-  const worker = new Worker(`./workers/specialWorker.js`);
+  const worker = new Worker(`./workers/simpleWorker.js`);
   workers.push(worker);
 }
 

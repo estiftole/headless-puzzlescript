@@ -319,6 +319,98 @@ class EnvWrapper {
     return {"image": await this.gridToImage(grid), "rows": state.grid_data.grid.length, "cols": state.grid_data.grid[0].length};
   }
 
+  // Build/refresh palette LUT when idToHex changes
+  colorToRgb(colorStr) {
+      if (!colorStr) return [0, 0, 0];
+      let str = colorStr.toLowerCase();
+      if (str === 'transparent') return [0, 0, 0];
+      str = str.replace('#', '');
+      if (str.length === 3) str = str.split('').map(c => c + c).join('');
+      const val = parseInt(str, 16);
+      if (isNaN(val)) return [0, 0, 0];
+      return [(val >> 16) & 255, (val >> 8) & 255, val & 255];
+  }
+
+  _ensureLUT() {
+    if (this._lutSource === this.idToHex) return;
+    const ids = Object.keys(this.idToHex).map(Number).filter(id => id > 0);
+    const size = (ids.length ? Math.max(...ids) : 0) + 1;
+    const lut = new Uint8Array(size * 3);            // id 0 and unknown ids stay black
+    for (const id of ids) {
+      const [r, g, b] = this.colorToRgb(this.idToHex[id]);
+      lut[id * 3] = r; lut[id * 3 + 1] = g; lut[id * 3 + 2] = b;
+    }
+    this._lut = lut;
+    this._lutSize = size;
+    this._spriteRGBCache = new Map();                 // invalidate sprite cache too
+    this._blankRGB = new Uint8Array(75);              // 3 channels * 5 * 5
+    this._lutSource = this.idToHex;
+  }
+
+  // 5x5 sprite -> Uint8Array(75) laid out [channel][row][col]; cached per cell content
+  _spriteRGB(cellObjects) {
+    if (cellObjects === null || cellObjects === undefined) return this._blankRGB;
+    const key = cellObjects.join(",");
+    let planes = this._spriteRGBCache.get(key);
+    if (planes) return planes;
+
+    const sprite = this.getStackedSpritematrix(cellObjects);   // 5x5 of palette ids
+    planes = new Uint8Array(75);
+    const lut = this._lut, size = this._lutSize;
+    for (let pr = 0; pr < 5; pr++) {
+      for (let pc = 0; pc < 5; pc++) {
+        const id = sprite[pr][pc];
+        if (id > 0 && id < size) {
+          const i = pr * 5 + pc;
+          planes[i]      = lut[id * 3];
+          planes[25 + i] = lut[id * 3 + 1];
+          planes[50 + i] = lut[id * 3 + 2];
+        }
+      }
+    }
+    this._spriteRGBCache.set(key, planes);
+    return planes;
+  }
+
+  async getImageArray() {
+    const state = await this.getGameState();
+    const grid = state.grid_data.grid;
+    const rows = grid.length;
+    const cols = grid[0].length;
+    const H = rows * 5;
+    const W = cols * 5;
+    const plane = H * W;
+
+    this._ensureLUT();
+    const out = new Uint8Array(3 * plane);            // flat [3, H, W], row-major
+
+    for (let r = 0; r < rows; r++) {
+      const gridRow = grid[r];
+      for (let c = 0; c < cols; c++) {
+        const s = this._spriteRGB(gridRow[c]);
+        const x0 = c * 5;
+        for (let ch = 0; ch < 3; ch++) {
+          const chBase = ch * plane;
+          const sBase = ch * 25;
+          for (let pr = 0; pr < 5; pr++) {
+            const o = chBase + (r * 5 + pr) * W + x0;
+            const i = sBase + pr * 5;
+            out[o]     = s[i];
+            out[o + 1] = s[i + 1];
+            out[o + 2] = s[i + 2];
+            out[o + 3] = s[i + 3];
+            out[o + 4] = s[i + 4];
+          }
+        }
+      }
+    }
+    return {
+      image: Buffer.from(out.buffer, out.byteOffset, out.byteLength).toString("base64"),
+      shape: [3, H, W],
+      rows, cols,
+    };
+  }
+
   drawTerminalSprite(image, rows, cols) {
     const width = 5;
 

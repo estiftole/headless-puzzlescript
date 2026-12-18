@@ -1,14 +1,13 @@
 const { parentPort } = require('worker_threads');
 const { EnvWrapper } = require('../envs/singleEnv.js');
 
-const GAME_TITLE = 'example_game';
-// const GAME_TITLE = 'boston_tea_party';
+// const GAME_TITLE = 'example_game';
+const GAME_TITLE = 'boston_tea_party';
 
 class GameInstance {
   constructor(gameTitle) {
     this.gamePath = `./sources/${gameTitle}.ps`;
     this.env = new EnvWrapper(this.gamePath, this.notify, 'real', this.masterDom);
-    // this.env = new ParallelEnvironment(gameTitle, false, perfectMode, 'empty_game');
     this.stepSequence = [];
   }
 
@@ -23,15 +22,8 @@ class GameInstance {
   }
 
   async getImage() {
-    const obsState = await this.env.getStateImage();
-    const obsIdToHex = Object.fromEntries(Object.entries(this.env.globalPalette).map(([k, v]) => [v, k]))
-
-    return {
-      'observed': {
-        'id_to_hex': obsIdToHex,
-        'state': { 'image': obsState.image, 'rows': obsState.rows * 5, 'cols': obsState.cols * 5 }
-      },
-    };
+    const observation = await this.env.getImageArray();
+    return { observation };
   }
 
   async step(action, logTransition=false) {

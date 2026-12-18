@@ -461,9 +461,7 @@ class EnvWrapper {
     let transition = {"action": action};
 
     if (logTransition) {
-      transition.state_before_action = {};
-      transition.state_before_action.abstract = (await this.getGameState()).grid_data.grid;
-      transition.state_before_action.image = await this.gridToImage(transition.state_before_action.abstract);
+      transition.state_before_action = await this.getImageArray();
     };
 
     await this.eval(`
@@ -471,11 +469,7 @@ class EnvWrapper {
     `);
 
     if (logTransition) {
-      transition.state_after_action = {};
-      transition.state_after_action.abstract = (await this.getGameState()).grid_data.grid;
-      transition.state_after_action.image = await this.gridToImage(transition.state_after_action.abstract);
-
-      transition.delta = this.getDeltaSprite(transition.state_before_action.abstract, transition.state_after_action.abstract);
+      transition.state_after_action = await this.getImageArray();
     };
 
 

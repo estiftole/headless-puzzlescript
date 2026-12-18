@@ -1,8 +1,8 @@
 const { parentPort } = require('worker_threads');
 const { EnvWrapper } = require('../envs/singleEnv.js');
 
-// const GAME_TITLE = 'example_game';
-const GAME_TITLE = 'boston_tea_party';
+const GAME_TITLE = 'example_game';
+// const GAME_TITLE = 'boston_tea_party';
 
 class GameInstance {
   constructor(gameTitle) {

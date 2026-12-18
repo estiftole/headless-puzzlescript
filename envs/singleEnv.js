@@ -71,6 +71,7 @@ const SCRIPTS = {
   `,
   "RECOMPILE_SCRIPT": String.raw`
     const originalConsolePrint = consolePrint;
+    window.compilerErrorLogs.length = 0;
     const LOG_PATTERN = /(?:jumpToLine\((\d+)\)[\s\S]*?)?<span class="(?:warningText|errorText)">(.*?)<\/span>/;
     consolePrint = function(linenumber, inspect_ID) {
       if (inspect_ID) {

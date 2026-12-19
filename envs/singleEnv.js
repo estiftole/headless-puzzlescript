@@ -483,7 +483,7 @@ class EnvWrapper {
     while (true) {
       gridIsVisible = await this.eval(`
         (() => {
-          return (state.levels[curlevel].message === undefined) && !JSON.stringify(titleImage).includes("# start game #") && !quittingTitleScreen && !titleScreen;
+          return (state.levels[curlevel]?.message === undefined) && !JSON.stringify(titleImage).includes("# start game #") && !quittingTitleScreen && !titleScreen;
         })();
       `);
 

@@ -11,15 +11,14 @@ cd headless-puzzlescript
 npm install
 
 # Run websocket server
-node servers/wss.js
+node servers/simple.js
 ```
 
 To use your Puzzlescript game:
-- Paste its code into a file with a `.ps` extension
-- Put that file in `/sources`
-- Modify `SOURCE_PATH` in `workers/singleEnvWorker.js`
+- Paste its code into a file with a `.ps` extension, and put it in the `/sources` folder
+- Modify `SOURCE_PATH` in `workers/simpleWorker.js`
 - Test that it works by running `node template.js`
-- Start websocket server with `node servers/wss.js`
+- Start websocket server with `node servers/simple.js`
 
 # Python Example
 
@@ -95,19 +94,4 @@ def run_single_game(game_id=0):
     env.close()
 
 run_single_game()
-```
-
-## Multiple game threads
-```python
-import concurrent.futures
-
-num_games = 2
-print(f"Launching {num_games} parallel game sessions...\n")
-
-total_start = time.time()
-
-# ThreadPoolExecutor opens separate WebSocket connections for each game thread
-with concurrent.futures.ThreadPoolExecutor(max_workers=num_games) as executor:
-    futures = [executor.submit(run_single_game, i) for i in range(num_games)]
-    results = [f.result() for f in futures]
 ```

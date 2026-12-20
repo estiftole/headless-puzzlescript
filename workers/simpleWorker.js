@@ -26,15 +26,14 @@ class GameInstance {
     return { observation };
   }
 
-  async step(action, logTransition=false) {
-    const { observedTransition } = await this.env.step(action, logTransition);
-    return { observedTransition }
+  async step(action) {
+    return await this.env.step(action, logTransition);
   }
 
   async perfromStepSequence(stepSequence = []) {
     for (let i = 0; i < stepSequence.length; i++) {
       const action = stepSequence[i];
-      await this.env.step(action, true);
+      await this.env.step(action);
     }
     return 'Done';
   }
@@ -80,7 +79,7 @@ parentPort.on('message', async (message) => {
 
     try {
       if (message.type === 'step') {
-        const result = await game.step(message.action, message.log_transition);
+        const result = await game.step(message.action);
         if (game.done) workerSessions.delete(message.sessionId);
         parentPort.postMessage({
           sessionId: message.sessionId,

@@ -458,23 +458,14 @@ class EnvWrapper {
     process.stdout.write(buffer);
   }
 
-  async step(action, logTransition=false) {
-    let transition = {"action": action};
-
-    if (logTransition) {
-      transition.state_before_action = await this.getImageArray();
-    };
-
+  async step(action) {
     await this.eval(`
       (async () => { await waitForReady(); await stepKey(${KEYMAP[action]}); skipWin(); })();
     `);
+    // const  state = await this.getImageArray();
+    const terminated = await this.canProceed();
 
-    if (logTransition) {
-      transition.state_after_action = await this.getImageArray();
-    };
-
-
-    return transition;
+    return { terminated };
   }
 
   async skipMessages() {
@@ -499,16 +490,19 @@ class EnvWrapper {
         lastSkippedMsg = message;
         await this.step('X');
       }
-      await this.proceed();
+      await this.proceed(await this.canProceed());
       await new Promise(setImmediate);
     }
   }
 
-  async proceed() {
-    const canProceed = await this.eval(`(async () => {{
+  async canProceed() {
+    return await this.eval(`(async () => {{
         await waitForReady();
         return proceed
     }})();`)
+  }
+
+  async proceed(canProceed) {
     if (canProceed) {
       await this.eval('proceedToLevel();')
     }
@@ -561,68 +555,6 @@ class EnvWrapper {
     await this.hotswapGame(null, source);
     await this.genericInit();
   }
-
-  async evalDivergence(transitions) {
-    const actionsTaken = [];
-    for (let i = 0; i < transitions.length; i++) {
-      const obsTransition = transitions[i];
-      const action = obsTransition.action;
-      const expTransition = await this.step(action, true);
-
-      if (i === 0 && JSON.stringify(obsTransition.start_image) !== JSON.stringify(expTransition.start_image)) {
-        return {
-          "log": {
-          "diverged": true,
-          "image": "",
-          "abstract": "",
-          "action": "",
-          "exp_state": {
-            "image": expTransition.start_image,
-            "abstract": expTransition.start_abstract,
-          },
-          "obs_state": {
-            "image": obsTransition.start_image,
-            "abstract": ""
-          },
-          "note": "Diverged on first state before_action any actions."
-        },
-        "actionsTaken": actionsTaken
-        }
-      }
-
-      const match = JSON.stringify(obsTransition.end_image) === JSON.stringify(expTransition.end_image);
-
-      if (!match) {
-        return {
-          "log": {
-          "diverged": true,
-          "image": expTransition.start_image,
-          "abstract": expTransition.start_abstract,
-          "action": action,
-          "exp_state": {
-            "image": expTransition.end_image,
-            "abstract": expTransition.end_abstract,
-          },
-          "obs_state": {
-            "image": obsTransition.end_image,
-            "abstract": ""
-          },
-          "note": `Diverged on ${i}th transition.`
-          },
-          "actionsTaken": actionsTaken
-        }
-      }
-
-      actionsTaken.push(action);
-    }
-
-    return {
-      "log":
-        { "diverged": false, "note": "No divergences. It's a perfect match." },
-      "actionsTaken": actionsTaken
-    };
-  }
-
 
   async eval(script) {
     return await this.window.eval(script);

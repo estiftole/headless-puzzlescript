@@ -3,14 +3,14 @@ const { iframeInstance } = require('../utils/htmlHandler.js');
 const { JSDOM } = require('jsdom');
 
 const KEYMAP  = {
-  "Left": 37,
-  "Up": 38,
-  "Right": 39,
-  "Down": 40,
+  "L": 37,
+  "U": 38,
+  "R": 39,
+  "D": 40,
   "X": 88,
   "Z": 90,
-  "Restart": 82,
-  "Escape": 27
+  "Re": 82,
+  "Esc": 27
 }
 
 const SCRIPTS = {
@@ -50,7 +50,8 @@ const SCRIPTS = {
 
     function skipWin () {
       if (winning) {
-        winning;
+        winning = false;
+        timer = 0;
         nextLevel();
       }
     };

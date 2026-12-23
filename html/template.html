@@ -11831,6 +11831,8 @@ function nextLevel() {
 }
 
 function proceedToLevel() {
+    winning = false;
+    timer = 0;
     proceed = false;
 	againing = false;
 	messagetext = "";
@@ -16534,8 +16536,7 @@ function addSpecializedFunctions(state) {
 }
 
 function compile(command, text, randomseed) {
-
-
+    document.getElementById("errormessage").innerHTML="";
 
     lazy_function_generation_clear_backlog();
 
@@ -18615,3 +18616,4 @@ function Animatable(key, increment, update) {
 <script>let sourceCode="title Game Template\nauthor Author Name\nhomepage www.puzzlescript.net\n\n========\nOBJECTS\n========\n\nBackground\ngreen\n\nTarget\ndarkblue\n\nWall\nbrown\n\nPlayer\nblue\n\nCrate\norange\n\n=======\nLEGEND\n=======\n\n. = Background\n# = Wall\nP = Player\n* = Crate\n@ = Crate and Target\nO = Target\n\n=======\nSOUNDS\n=======\n\n================\nCOLLISIONLAYERS\n================\n\nBackground\nTarget\nPlayer, Wall, Crate\n\n======\nRULES\n======\n\n[ > Player | Crate ] -> [ > Player | > Crate ]\n\n==============\nWINCONDITIONS\n==============\n\nall Target on Crate\n\n=======\nLEVELS\n=======\n\n#########\n#.......#\n#.....@.#\n#.P.*.O.#\n#.......#\n#.......#\n#########\n";compile(["restart"],sourceCode);</script>
 </body>
 </html>
+tml>

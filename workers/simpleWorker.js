@@ -1,7 +1,7 @@
 const { parentPort } = require('worker_threads');
 const { EnvWrapper } = require('../envs/singleEnv.js');
 
-const GAME_TITLE = 'example_game';
+const GAME_TITLE = 'ingestion';
 // const GAME_TITLE = 'boston_tea_party';
 
 class GameInstance {
@@ -27,7 +27,16 @@ class GameInstance {
   }
 
   async step(action) {
-    return await this.env.step(action, logTransition);
+    return await this.env.step(action);
+  }
+
+  async proceed() {
+    const proceedingAllowed = await this.env.canProceed();
+    return await this.env.proceed(proceedingAllowed);
+  }
+
+  async skipMessages() {
+    return await this.env.skipMessages();
   }
 
   async perfromStepSequence(stepSequence = []) {
@@ -85,6 +94,22 @@ parentPort.on('message', async (message) => {
           sessionId: message.sessionId,
           type: message.type,
           ...result
+        });
+      }
+      else if (message.type === 'proceed') {
+        const result = await game.proceed();
+        parentPort.postMessage({
+          sessionId: message.sessionId,
+          type: message.type,
+          ...result,
+        });
+      }
+      else if (message.type === 'skip_messages') {
+        const result = await game.skipMessages();
+        parentPort.postMessage({
+          sessionId: message.sessionId,
+          type: message.type,
+          ...result,
         });
       }
       else if (message.type === 'perform_step_sequence') {

@@ -1,0 +1,79 @@
+title My Game
+author My Name Here
+homepage www.puzzlescript.net
+
+========
+OBJECTS
+========
+
+Background
+gray
+
+Target
+ grey darkred
+0010
+01110
+11111
+01110
+00100
+
+Wall
+darkblue
+
+Player
+yellow
+
+Crate
+ grey red
+00100
+01110
+11111
+01110
+00100
+
+=======
+LEGEND
+=======
+
+. = Background
+# = Wall
+P = Player
+* = Crate
+@ = Crate and Target
+O = Target
+
+=======
+SOUNDS
+=======
+
+================
+COLLISIONLAYERS
+================
+
+Background
+Target
+Player, Wall, Crate
+
+======
+RULES
+======
+
+[ >  Player | Crate ] -> [  >  Player | > Crate  ]
+
+==============
+WINCONDITIONS
+==============
+
+All Target on Crate
+
+=======
+LEVELS
+=======
+
+#########
+#.......#
+#.....@.#
+#.P.*...#
+#.....O.#
+#.......#
+#########

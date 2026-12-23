@@ -2,17 +2,22 @@ const { parentPort } = require('worker_threads');
 const { EnvWrapper } = require('../envs/singleEnv.js');
 
 const GAME_TITLE = 'ingestion';
-// const GAME_TITLE = 'boston_tea_party';
+// const GAME_TITLE = 'big_ben';
 
 class GameInstance {
   constructor(gameTitle) {
     this.gamePath = `./sources/${gameTitle}.ps`;
-    this.env = new EnvWrapper(this.gamePath, this.notify, 'real', this.masterDom);
+    this.env = new EnvWrapper(this.gamePath, false, 'real');
     this.stepSequence = [];
   }
 
   async start() {
     await this.env.start();
+    await this.env.genericInit();
+  }
+
+  async hotswapGame(source) {
+    await this.env.hotswapFromSource(source);
     await this.env.genericInit();
   }
 
@@ -94,6 +99,14 @@ parentPort.on('message', async (message) => {
           sessionId: message.sessionId,
           type: message.type,
           ...result
+        });
+      }
+      else if (message.type === 'hotswap_game') {
+        const result = await game.hotswapGame(message.source);
+        parentPort.postMessage({
+          sessionId: message.sessionId,
+          type: message.type,
+          ...result,
         });
       }
       else if (message.type === 'proceed') {

@@ -507,8 +507,8 @@ class EnvWrapper {
     if (canProceed) {
       await this.eval('proceedToLevel();')
     }
-    const gameIsFinished = await this.isGameFinished();
-    return { gameIsFinished };
+    const gameIsCompleted = await this.isGameFinished();
+    return { gameIsCompleted };
   }
 
   async reset(factory = false) {
@@ -530,6 +530,7 @@ class EnvWrapper {
   async hotswapFromSource(source) {
     this.source = source;
     await this.eval(`
+      finishedGame = false;
       sourceCode = \`${this.source.replaceAll('`', '\\`')}\`;
     `);
     await this.recompile();

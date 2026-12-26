@@ -819,6 +819,7 @@ let unitTesting = false;
 let lazyFunctionGeneration = true;
 let curlevel = 0;
 let proceed = false;
+let finishedGame = false;
 let visibleGrid = [];
 let curlevelTarget = null;
 let hasUsedCheckpoint = false;
@@ -11879,6 +11880,7 @@ function proceedToLevel() {
 			curlevelTarget = null;
 			goToTitleScreen();
 			tryPlayEndGameSound();
+			finishedGame = true;
 		}
 		//continue existing game
 	}

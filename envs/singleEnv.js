@@ -507,6 +507,8 @@ class EnvWrapper {
     if (canProceed) {
       await this.eval('proceedToLevel();')
     }
+    const gameIsFinished = await this.isGameFinished();
+    return { gameIsFinished };
   }
 
   async reset(factory = false) {
@@ -555,6 +557,10 @@ class EnvWrapper {
     }
     await this.hotswapGame(null, source);
     await this.genericInit();
+  }
+
+  async isGameFinished() {
+    return await this.window.eval('(async () => { await waitForReady(); return finishedGame; })();');
   }
 
   async eval(script) {

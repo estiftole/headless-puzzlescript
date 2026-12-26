@@ -519,7 +519,7 @@ class EnvWrapper {
       this.globalPalette = {};
       this.idToHex = {};
     }
-    await this.eval('(async () => {await compile(["restart"], sourceCode); curlevel = 0;})();');
+    await this.eval('(async () => { finishedGame = false; await compile(["restart"], sourceCode); curlevel = 0;})();');
     await this.genericInit();
   }
 
@@ -530,7 +530,6 @@ class EnvWrapper {
   async hotswapFromSource(source) {
     this.source = source;
     await this.eval(`
-      finishedGame = false;
       sourceCode = \`${this.source.replaceAll('`', '\\`')}\`;
     `);
     await this.recompile();

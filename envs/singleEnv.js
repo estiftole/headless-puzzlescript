@@ -473,10 +473,11 @@ class EnvWrapper {
     await this.eval(`
       (async () => { await waitForReady(); await stepKey(${KEYMAP[action]}); skipWin(); })();
     `);
-    // const  state = await this.getImageArray();
+    const state = {};
+    try { Object.assign(state, await this.getImageArray()); } catch (err) {}
     const terminated = await this.canProceed();
 
-    return { terminated };
+    return { state, terminated };
   }
 
   async skipMessages() {
@@ -531,6 +532,11 @@ class EnvWrapper {
     }
     await this.eval('(async () => { finishedGame = false; await compile(["restart"], sourceCode); curlevel = 0;})();');
     await this.genericInit();
+
+    const state = {};
+    try { Object.assign(state, await this.getImageArray()); } catch (err) {}
+
+    return state;
   }
 
   async recompile() {

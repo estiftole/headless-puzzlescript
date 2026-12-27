@@ -56,7 +56,7 @@ class GameInstance {
   }
 
   async reset() {
-    await this.env.reset();
+    return await this.env.reset();
   }
 
   close() {
@@ -96,8 +96,8 @@ parentPort.on('message', async (message) => {
         parentPort.postMessage({
           sessionId: message.sessionId,
           type: message.type,
-          ...result
-        });
+          ...result,
+        }, [result.state.image.buffer]);
       }
       else if (message.type === 'hotswap_game') {
         const result = await game.hotswapGame(message.source);
@@ -153,18 +153,16 @@ parentPort.on('message', async (message) => {
         parentPort.postMessage({
             sessionId: message.sessionId,
             type: message.type,
-            shape: result.shape,
-            rows: result.rows,
-            cols: result.cols,
-            image: result.image.buffer,
+            ...result,
         }, [result.image.buffer]);
       }
       else if (message.type === 'reset') {
-        await game.reset();
+        const result = await game.reset();
         parentPort.postMessage({
           sessionId: message.sessionId,
-          type: message.type
-        });
+          type: message.type,
+          ...result,
+        }, [result.image.buffer]);
       }
       else if (message.type === 'close_session') {
         await game.close();

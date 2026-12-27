@@ -23,7 +23,7 @@ workers.forEach((worker) => {
 
     if (clientWs && clientWs.readyState === WebSocket.OPEN) {
 
-      if (result.type === 'get_image') {
+      if (result.type === 'get_image' || result.type === 'reset') {
         const metadata = Buffer.from(JSON.stringify({
           type: result.type,
           shape: result.shape,
@@ -38,6 +38,26 @@ workers.forEach((worker) => {
           header,
           metadata,
           Buffer.from(result.image),
+        ]);
+
+        clientWs.send(packet, { binary: true });
+
+      } else if (result.type === 'step') {
+        const metadata = Buffer.from(JSON.stringify({
+          type: result.state.type,
+          shape: result.state.shape,
+          rows: result.state.rows,
+          cols: result.state.cols,
+          terminated: result.terminated,
+        }));
+
+        const header = Buffer.allocUnsafe(4);
+        header.writeUInt32BE(metadata.length, 0);
+
+        const packet = Buffer.concat([
+          header,
+          metadata,
+          Buffer.from(result.state.image),
         ]);
 
         clientWs.send(packet, { binary: true });

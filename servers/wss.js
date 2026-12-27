@@ -22,7 +22,29 @@ workers.forEach((worker) => {
     const clientWs = sessionToClientWs.get(sessionId);
 
     if (clientWs && clientWs.readyState === WebSocket.OPEN) {
-      clientWs.send(JSON.stringify({ sessionId, ...result }));
+
+      if (result.type === 'get_image') {
+        const metadata = Buffer.from(JSON.stringify({
+          type: result.type,
+          shape: result.shape,
+          rows: result.rows,
+          cols: result.cols,
+        }));
+
+        const header = Buffer.allocUnsafe(4);
+        header.writeUInt32BE(metadata.length, 0);
+
+        const packet = Buffer.concat([
+          header,
+          metadata,
+          Buffer.from(result.image),
+        ]);
+
+        clientWs.send(packet, { binary: true });
+
+      } else {
+        clientWs.send(JSON.stringify({ sessionId, ...result }));
+      }
     }
 
     if (result.done) {

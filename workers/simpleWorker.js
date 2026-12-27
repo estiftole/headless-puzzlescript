@@ -6,7 +6,7 @@ const GAME_TITLE = 'my_game';
 class GameInstance {
   constructor(gameTitle) {
     this.gamePath = `./sources/${gameTitle}.ps`;
-    this.env = new EnvWrapper(this.gamePath, false, 'real');
+    this.env = new EnvWrapper(this.gamePath, false, 'real', null, 15, 15);
     this.stepSequence = [];
   }
 
@@ -26,8 +26,7 @@ class GameInstance {
   }
 
   async getImage() {
-    const observation = await this.env.getImageArray();
-    return { observation };
+    return await this.env.getImageArray();;
   }
 
   async step(action) {
@@ -152,10 +151,13 @@ parentPort.on('message', async (message) => {
       else if (message.type === 'get_image') {
         const result = await game.getImage();
         parentPort.postMessage({
-          sessionId: message.sessionId,
-          type: message.type,
-          ...result,
-        });
+            sessionId: message.sessionId,
+            type: message.type,
+            shape: result.shape,
+            rows: result.rows,
+            cols: result.cols,
+            image: result.image.buffer,
+        }, [result.image.buffer]);
       }
       else if (message.type === 'reset') {
         await game.reset();

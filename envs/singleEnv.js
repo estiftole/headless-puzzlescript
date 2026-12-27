@@ -102,7 +102,7 @@ const SCRIPTS = {
 }
 
 class EnvWrapper {
-  constructor(sourcePath, notify = true, iframeId = 'gameFrame', masterDom = null) {
+  constructor(sourcePath, notify=true, iframeId='gameFrame', masterDom=null, maxRows=20, maxCols=20) {
     if (masterDom === null) {
       this.masterDom = new JSDOM(`<!DOCTYPE html><html><body><iframe id="gameFrame"></iframe></body></html>`, {
         runScripts: "dangerously",
@@ -125,6 +125,8 @@ class EnvWrapper {
     if (this.notify) {
       console.log("Created template environment.");
     }
+    this.maxRows = maxRows;
+    this.maxCols = maxCols;
   }
 
   async start() {
@@ -375,42 +377,50 @@ class EnvWrapper {
   }
 
   async getImageArray() {
-    const state = await this.getGameState();
-    const grid = state.grid_data.grid;
-    const rows = grid.length;
-    const cols = grid[0].length;
-    const H = rows * 5;
-    const W = cols * 5;
-    const plane = H * W;
+      const state = await this.getGameState();
+      const grid = state.grid_data.grid;
+      const rows = grid.length;
+      const cols = grid[0].length;
 
-    this._ensureLUT();
-    const out = new Uint8Array(3 * plane);            // flat [3, H, W], row-major
-
-    for (let r = 0; r < rows; r++) {
-      const gridRow = grid[r];
-      for (let c = 0; c < cols; c++) {
-        const s = this._spriteRGB(gridRow[c]);
-        const x0 = c * 5;
-        for (let ch = 0; ch < 3; ch++) {
-          const chBase = ch * plane;
-          const sBase = ch * 25;
-          for (let pr = 0; pr < 5; pr++) {
-            const o = chBase + (r * 5 + pr) * W + x0;
-            const i = sBase + pr * 5;
-            out[o]     = s[i];
-            out[o + 1] = s[i + 1];
-            out[o + 2] = s[i + 2];
-            out[o + 3] = s[i + 3];
-            out[o + 4] = s[i + 4];
-          }
-        }
+      if (rows > this.maxRows || cols > this.maxCols) {
+          throw new Error(`Grid exceeds maximum dimensions: ${rows}x${cols}`);
       }
-    }
-    return {
-      image: Buffer.from(out.buffer, out.byteOffset, out.byteLength).toString("base64"),
-      shape: [3, H, W],
-      rows, cols,
-    };
+
+      const H = this.maxRows * 5;
+      const W = this.maxCols * 5;
+      const plane = H * W;
+
+      this._ensureLUT();
+
+      const out = new Uint8Array(3 * plane);
+
+      for (let r = 0; r < rows; r++) {
+          const gridRow = grid[r];
+
+          for (let c = 0; c < cols; c++) {
+              const s = this._spriteRGB(gridRow[c]);
+              const x0 = c * 5;
+
+              for (let ch = 0; ch < 3; ch++) {
+                  const chBase = ch * plane;
+                  const sBase = ch * 25;
+
+                  for (let pr = 0; pr < 5; pr++) {
+                      const o = chBase + (r * 5 + pr) * W + x0;
+                      const i = sBase + pr * 5;
+
+                      out.set(s.subarray(i, i + 5), o);
+                  }
+              }
+          }
+      }
+
+      return {
+          image: out,
+          shape: [3, H, W],
+          rows,
+          cols,
+      };
   }
 
   drawTerminalSprite(image, rows, cols) {
